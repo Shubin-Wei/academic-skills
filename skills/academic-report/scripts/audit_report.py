@@ -51,6 +51,8 @@ numeric values per 1000 characters of text.
 Exit code 1 when there is a FAIL.
 """
 import argparse
+import python_check  # noqa: F401  first: stops here on an old Python
+
 import json
 import re
 import sys

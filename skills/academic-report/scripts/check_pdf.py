@@ -28,6 +28,8 @@ Pages before --first (cover, declaration) are not checked.
 Exit code 1 when there is a FAIL.
 """
 import argparse
+import python_check  # noqa: F401  first: stops here on an old Python
+
 import json
 import os
 import re

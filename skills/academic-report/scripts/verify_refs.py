@@ -15,6 +15,8 @@ entries without a DOI use the first 300 characters for a bibliographic search. R
 Chinese-language papers are often missing from Crossref/OpenAlex: check those on the journal site or CNKI.
 Results go to stdout (and with --out to a table in that folder, never next to the report). Needs network access.
 """
+import python_check  # noqa: F401  first: stops here on an old Python
+
 import argparse
 import json
 import re

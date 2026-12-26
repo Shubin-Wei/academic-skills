@@ -21,19 +21,15 @@ pandoc (pandoc on PATH, or `pip install pypandoc_binary`) and become native Word
 over a page break is split there (pages from LibreOffice): the next page opens with 续表 / "(continued)", the
 header row repeated and no caption.
 """
+import python_check  # noqa: F401  first: stops here on an old Python
+
 import copy
 import json
 import re
 import shutil
 import sys
 import tempfile
-try:
-    import tomllib
-except ModuleNotFoundError:  # Python < 3.11 fallback
-    try:
-        import tomli as tomllib
-    except ModuleNotFoundError:
-        sys.exit("build_docx.py requires Python 3.11+ (stdlib tomllib) or `pip install tomli`.")
+import tomllib
 from pathlib import Path
 
 from docx import Document

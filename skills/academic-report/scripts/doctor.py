@@ -16,7 +16,7 @@ import subprocess
 import sys
 import urllib.request
 
-MIN_PYTHON = (3, 11)
+from python_check import MIN_PYTHON, advice
 
 REQUIRED_PACKAGES = [
     ("docx", "python-docx", "Word (.docx) generation and auditing"),
@@ -53,7 +53,7 @@ def check_python():
         "required": True,
         "ok": ok,
         "detail": f"{platform.python_version()} ({sys.executable})",
-        "fix": "" if ok else "Use Python 3.11+ (e.g. conda/uv/pyenv)",
+        "fix": "" if ok else advice(),
     }
 
 
