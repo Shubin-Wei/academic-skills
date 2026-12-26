@@ -2,7 +2,7 @@
  {"query": "帮我做一个 15 分钟的组会 PPT，讲我这周做的背景噪声频散测量，图都在 figs/ 里", "should_trigger": true},
  {"query": "下周要在 AGU 做 12 分钟的口头报告，论文 paper.pdf 已经发表了，帮我把它做成 slides，英文", "should_trigger": true},
  {"query": "我的硕士答辩 PPT 在 defense.pptx，导师说太乱了，帮我看看怎么改", "should_trigger": true},
- {"query": "journal club 轮到我讲 Kodaira 2012 那篇，帮我准备 20 分钟的幻灯片和讲稿", "should_trigger": true},
+ {"query": "journal club 轮到我讲 Oke 1982 那篇，帮我准备 20 分钟的幻灯片和讲稿", "should_trigger": true},
  {"query": "课程汇报要用学校的 PPT 模板 sysu.pptx，内容是我写的课程报告 report.docx，10 分钟", "should_trigger": true},
  {"query": "帮我把 talk.pptx 每页的备注写成完整讲稿，控制在 15 分钟以内", "should_trigger": true},
  {"query": "开题报告要做 PPT 答辩，题目是城市绿地的降温效应，大概 15 页", "should_trigger": true},

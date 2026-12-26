@@ -98,16 +98,16 @@ class FigureTests(unittest.TestCase):
     def test_hierarchy_punctuation_and_citation_audits(self):
         prs = H.new_presentation()
         notes = "沿着同一条测线，对照这两个位置的差异。这里仅用于测试视觉层次与引用规范检查。"
-        s1 = H.content_slide(prs, "地震成像", "破裂是否到达海沟轴?", "据 Kodaira 等 (2012) [1] 图2a 第646页", notes, section=1)
+        s1 = H.content_slide(prs, "气温观测", "降温是否到达主干道?", "据 Smith 等 (2012) [1] 图2a 第646页", notes, section=1)
         H.add_picture_fit(s1, self.path, .5, 2.0, 12, 2.2)
-        for idx, label in enumerate(("震前海床平坦特征", "震后局部隆起特征", "高分辨率剖面特征", "海沟轴附近残差特征")):
+        for idx, label in enumerate(("改造前气温平缓特征", "改造后局部低温特征", "高分辨率剖面特征", "湖岸附近残差特征")):
             H.add_textbox(s1, 0.5 + idx * 3.0, 1.75, 2.8, 0.45, label, size=22, bold=True)
-        H.add_textbox(s1, 0.5, 6.0, 12.0, 0.5, "正断层附近残差较小，未见大幅错动。", size=24, bold=True, align="c")
+        H.add_textbox(s1, 0.5, 6.0, 12.0, 0.5, "林缘附近残差较小，未见大幅降温。", size=24, bold=True, align="c")
 
-        s2 = H.content_slide(prs, "地震成像", "复测显示海沟轴附近存在明显残差", "Kodaira et al. (2012)", notes, section=1)
+        s2 = H.content_slide(prs, "气温观测", "复测显示湖岸附近存在明显残差", "Smith et al. (2012)", notes, section=1)
         H.add_picture_fit(s2, self.path, .5, 2.0, 12, 2.2)
-        H.add_textbox(s2, 0.5, 4.4, 8.0, 0.45, "首次复测距主震已有11天，部分变形可能来自震后滑移。", size=17, color=H.THEME["muted"])
-        H.ref_slide(prs, ["Kodaira S, No T, Nakamura Y, 2012. Coseismic trench rupture[J]. Nature Geoscience, 5: 646–650."])
+        H.add_textbox(s2, 0.5, 4.4, 8.0, 0.45, "首次复测距改造已有11天，部分降温可能来自天气变化。", size=17, color=H.THEME["muted"])
+        H.ref_slide(prs, ["Smith J, Lee K, Brown T, 2012. Cooling of urban parks[J]. Urban Climate, 5: 646–650."])
 
         out = self.path.with_suffix(".pptx")
         prs.save(out)
@@ -128,8 +128,8 @@ class FigureTests(unittest.TestCase):
         prs = H.new_presentation()
         notes = "这里仅用于测试顶栏校徽避让、假人名元标签、中圆点拼接与图文空沟检测。"
 
-        s_logo = H.content_slide(prs, "地震成像", "顶栏同时放校徽与步骤条不重叠", None, notes, logo=str(logo), section=1)
-        H.add_stepbar(s_logo, ["测线位置", "地形差分", "复测剖面", "构造解释"], 1)
+        s_logo = H.content_slide(prs, "气温观测", "顶栏同时放校徽与步骤条不重叠", None, notes, logo=str(logo), section=1)
+        H.add_stepbar(s_logo, ["测线位置", "气温差分", "复测剖面", "成因解释"], 1)
         logo_sh = [sh for sh in s_logo.shapes if sh.shape_type == 13][0]
         logo_left = logo_sh.left / H.EMU_IN
         step_rights = [(sh.left + sh.width) / H.EMU_IN for sh in s_logo.shapes
@@ -138,12 +138,12 @@ class FigureTests(unittest.TestCase):
         self.assertLessEqual(max(step_rights), logo_left - 0.25)
 
         H.title_slide(prs, ["测试题目"], "汇报小组：成员A 成员B（第一部分主讲：成员A）",
-                      "地震成像 · 钻孔测温 · 动力学模拟 · 深海钻探", venue="课程 · 期末文献精读与课堂展示", notes=notes)
+                      "气温观测 · 通量观测 · 数值模拟 · 遥感反演", venue="课程 · 期末文献精读与课堂展示", notes=notes)
         for _ in range(3):
-            sc = H.content_slide(prs, "地震成像 · 破裂是否到达海沟轴", "复测剖面展示海沟轴隆起变形体", None, notes, section=1)
+            sc = H.content_slide(prs, "气温观测 · 降温是否到达主干道", "复测剖面展示湖岸连续低温带", None, notes, section=1)
             H.add_picture_fit(sc, panel, 0.5, 2.0, 7.5, 3.0, ha="l")
             H.add_textbox(sc, 9.2, 2.0, 3.6, 3.2,
-                          "复测剖面显示沉积楔隆起，注意两期采集系统不同，且复测在震后11天，不排除早期余滑影响。",
+                          "复测剖面显示湖岸低温带，注意两期观测仪器不同，且复测在改造后11天，不排除同期天气影响。",
                           size=20)
         out = self.path.with_suffix(".pptx")
         prs.save(out)
@@ -156,7 +156,7 @@ class FigureTests(unittest.TestCase):
         self.assertIn("水平空沟过大", result.stdout)
 
     def test_keep_units_superscript_and_cover_banner_bullet_deadspace_audits(self):
-        self.assertEqual(H.keep_units("调谐阵 7200 in³"), "调谐阵7200\u00a0in³")
+        self.assertEqual(H.keep_units("集水箱 7200 in³"), "集水箱7200\u00a0in³")
         self.assertEqual(H.keep_units("面积 50 km² 区域"), "面积50\u00a0km²区域")
 
         logo = self.path.with_name("logo2.png")
@@ -165,15 +165,15 @@ class FigureTests(unittest.TestCase):
         Image.new("RGB", (800, 320), "white").save(panel)
         prs = H.new_presentation()
         notes = "这里仅用于测试封面日期区间、顶栏校徽步骤条冲突、小圆点列表与右栏下方大空白检测。"
-        H.title_slide(prs, ["测试标题"], "汇报人：张三", "中山大学", date="2026年12月14–29日", notes=notes)
+        H.title_slide(prs, ["测试标题"], "汇报人：张三", "示例大学", date="2026年12月14–29日", notes=notes)
 
         for idx in range(2):
-            s = H.content_slide(prs, "地震成像", "复测剖面展示海沟轴挤压变形", None, notes, logo=str(logo), section=1)
+            s = H.content_slide(prs, "气温观测", "复测剖面展示湖岸低温异常", None, notes, logo=str(logo), section=1)
             H.add_stepbar(s, ["测线", "差分", "复测"], idx)
             H.add_picture_fit(s, panel, 0.5, 2.0, 5.2, 2.1, ha="l")
             H.add_picture_fit(s, panel, 0.5, 4.4, 5.2, 2.1, ha="l")
             H.add_textbox(s, 6.1, 2.0, 6.5, 4.5,
-                          ["垂向放大2倍，绿线示震前海床", "复测距主震11天，不排除余滑"],
+                          ["垂向放大2倍，绿线示改造前气温", "复测距改造11天，不排除天气差异"],
                           size=20, bullets="•")
         out = self.path.with_suffix(".pptx")
         prs.save(out)
@@ -198,8 +198,8 @@ class FigureTests(unittest.TestCase):
             ("square", ["第一条完整要点内容说明", "第二条完整要点内容说明"]),
             ("diamond", ["第一条完整要点内容说明", "第二条完整要点内容说明"]),
             ("num", ["第一条要点内容", "第二条要点内容"]),
-            ("stack", [("逆冲解释", "白箭头为主断层"), ("时间边界", "不排除余滑")]),
-            ("kv", [("1999年", "震前基线观测"), ("2011年", "震后复测剖面")]),
+            ("stack", [("蒸腾解释", "白箭头为低温带"), ("时间边界", "不排除天气差异")]),
+            ("kv", [("2019年", "改造前基线观测"), ("2023年", "改造后复测剖面")]),
         ]):
             sc = H.content_slide(prs, "方法", f"分点样式验证 {idx + 1}", None, notes, section=1)
             shapes = H.add_items(sc, 7.0, 2.0, 5.5, 4.0, items, style=st)
@@ -212,14 +212,14 @@ class FigureTests(unittest.TestCase):
                 self.assertGreaterEqual(len(shapes), 4)
 
         # Trigger cross-slide blind reference, oversized caption, footer crowding, and table header orphan wrap
-        s_bad = H.content_slide(prs, "结果", "高分辨率剖面显示分支逆断层", "Kodaira et al. (2012)", notes, section=1)
+        s_bad = H.content_slide(prs, "结果", "高分辨率剖面显示两支低温带", "Smith et al. (2012)", notes, section=1)
         H.add_textbox(s_bad, 0.5, 5.4, 12.0, 0.7,
-                      "对应上页虚线框（仍左陆右海，垂向2:1）；这里故意写一段超过五十个字的冗长图下灰色说明用来测试图下注脚过长检测是否生效并提醒移进讲稿避免满屏灰字。",
+                      "对应上页虚线框（仍左林右湖，垂向2:1）；这里故意写一段超过五十个字的冗长图下灰色说明用来测试图下注脚过长检测是否生效并提醒移进讲稿避免满屏灰字。",
                       size=16, color=H.THEME["muted"])
         H.add_textbox(s_bad, 0.5, 6.68, 6.0, 0.32, "底部紧贴页脚的图注文字", size=16, color=H.THEME["muted"])
-        H.add_three_line_table(s_bad, [["时期", "CMP间距"], ["1999年", "12.5 m"]],
+        H.add_three_line_table(s_bad, [["时期", "测点间距"], ["2019年", "12.5 m"]],
                                0.5, 2.0, 4.0, 1.5, col_widths=[2.95, 1.05], size=18)
-        H.ref_slide(prs, ["Kodaira S, No T, Nakamura Y, 2012. Coseismic trench rupture[J]. Nature Geoscience, 5: 646–650."])
+        H.ref_slide(prs, ["Smith J, Lee K, Brown T, 2012. Cooling of urban parks[J]. Urban Climate, 5: 646–650."])
 
         out = self.path.with_suffix(".pptx")
         prs.save(out)
@@ -228,7 +228,7 @@ class FigureTests(unittest.TestCase):
         self.assertIn("跨页指向", result.stdout)
         self.assertIn("图下注脚过长", result.stdout)
         self.assertIn("过于贴近页脚", result.stdout)
-        self.assertIn("表头(\"CMP间距\")可能单字折行", result.stdout)
+        self.assertIn("表头(\"测点间距\")可能单字折行", result.stdout)
         self.assertNotIn("圆形小圆点", result.stdout)
 
 

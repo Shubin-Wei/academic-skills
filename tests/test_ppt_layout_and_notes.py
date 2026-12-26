@@ -100,12 +100,12 @@ class LayoutAndNotesTests(unittest.TestCase):
         H.set_section(2)
         # Headline shorter than banner kicker ("2. 数据与方法") and containing a pipe character
         H.content_slide(prs, "数据与方法", "A | B", None,
-                        "Kodaira et al. 2012 show trench rupture in Fig. 3 clearly. Next we check depth.")
+                        "Smith et al. 2012 show lakeside cooling in Fig. 3 clearly. Next we check depth.")
         out = self.dir / "banner_cues.pptx"
         prs.save(out)
         run("export_notes.py", out, "--cues")
         cues = (self.dir / "提示词.md").read_text(encoding="utf-8")
-        self.assertIn(r"| 1 | 0:00 | A \| B | Kodaira et al. 2012 show trench rupture in Fig. 3 clearly. |", cues)
+        self.assertIn(r"| 1 | 0:00 | A \| B | Smith et al. 2012 show lakeside cooling in Fig. 3 clearly. |", cues)
         self.assertNotIn("2. 数据与方法", cues)
 
     def test_add_items_kv_low_not_flagged_as_bottom_banner_and_clean_mode_checks_top_1_4(self):
@@ -113,8 +113,8 @@ class LayoutAndNotesTests(unittest.TestCase):
         s = H.content_slide(prs, "方法", "三期观测参数对比", None, self.notes, section=2)
         H.add_picture_fit(s, self.fig, 0.5, H.TOP, 5.5, 4.5, ha="l")
         H.add_items(s, 6.4, 4.8, 6.4, 1.8, [
-            ("1999年震前基线", "常规地震反射与测深"),
-            ("2011年10–11月", "海沟轴高分辨率补测"),
+            ("2019年改造前基线", "常规气温与湿度观测"),
+            ("2023年10–11月", "湖岸高分辨率补测"),
         ], style="kv", size=20, anchor="b")
         out = self.dir / "kv_low.pptx"
         prs.save(out)
@@ -136,10 +136,10 @@ class LayoutAndNotesTests(unittest.TestCase):
 
     def test_audit_flags_empty_cover_fields_and_table_splits_multiline_cells(self):
         prs = H.new_presentation()
-        H.title_slide(prs, ["浅部滑移机制"], "汇报人：", "单位：地球物理系", notes=self.notes)
+        H.title_slide(prs, ["公园降温机制"], "汇报人：", "单位：城市气候系", notes=self.notes)
         s = H.content_slide(prs, "结果", "三期测线观测参数对比", None, self.notes)
         tbl_shape = H.add_three_line_table(
-            s, [["测线", "时间\n(年)"], ["HD33B", "1999\n2011"]], 0.8, 2.0, 11.7, 2.4,
+            s, [["测线", "时间\n(年)"], ["T1", "2019\n2023"]], 0.8, 2.0, 11.7, 2.4,
         )
         # Multi-line header & data cells must split into separate styled paragraphs
         hdr_tf = tbl_shape.table.cell(0, 1).text_frame
@@ -150,7 +150,7 @@ class LayoutAndNotesTests(unittest.TestCase):
         H.save(prs, str(out))
         result = run("audit_deck.py", out)
         self.assertIn('封面信息留空("汇报人：")', result)
-        self.assertNotIn('封面信息留空("单位：地球物理系")', result)
+        self.assertNotIn('封面信息留空("单位：城市气候系")', result)
 
     def test_pdf_tools_creates_parent_dir_and_validates_bounds(self):
         try:
@@ -192,7 +192,7 @@ class LayoutAndNotesTests(unittest.TestCase):
         out_dir = self.dir / "clean_delivery"
         out_pptx = out_dir / "talk.pptx"
         prs = H.new_presentation()
-        H.title_slide(prs, ["单文件交付测试"], "汇报人：张三", "地球物理系", notes=self.notes)
+        H.title_slide(prs, ["单文件交付测试"], "汇报人：张三", "城市气候系", notes=self.notes)
         saved = H.save(prs, str(out_pptx))
         self.assertEqual(Path(saved), out_pptx)
         self.assertEqual([p.name for p in out_dir.iterdir()], ["talk.pptx"])
@@ -213,10 +213,10 @@ class LayoutAndNotesTests(unittest.TestCase):
         prs = H.new_presentation()
         s = H.content_slide(prs, "结果", "两次复测剖面并列对比", None, self.notes)
         H.add_figure_row(s, [str(self.fig), str(self.fig)], 0.5, H.TOP, 12.3, 4.8,
-                         titles=["1999年震前", "2011年震后"])
+                         titles=["2019年改造前", "2023年改造后"])
         texts = [sh.text_frame.text.strip() for sh in s.shapes if sh.has_text_frame]
-        self.assertIn("1999年震前", texts)
-        self.assertIn("2011年震后", texts)
+        self.assertIn("2019年改造前", texts)
+        self.assertIn("2023年改造后", texts)
         self.assertNotIn("(a)", texts)
         self.assertNotIn("(b)", texts)
         clean_out = self.dir / "no_ab.pptx"
@@ -232,37 +232,37 @@ class LayoutAndNotesTests(unittest.TestCase):
 
     def test_keyword_highlights_inline_and_dict_and_audit_allows_restrained_bold(self):
         prs = H.new_presentation()
-        s = H.content_slide(prs, "结果", "浅部滑移幅度与构造响应特征", None, self.notes)
+        s = H.content_slide(prs, "结果", "湖岸降温幅度与街区响应特征", None, self.notes)
         H.add_picture_fit(s, str(self.fig), 0.5, H.TOP, 6.2, 4.6, ha="l")
         [tb] = H.add_items(
             s, 7.1, H.TOP, 5.7, 4.6,
             [
-                "测深见上盘向海水平位移约==50 m==，支撑**浅部巨量滑移**判断",
-                "复测距主震仅==11天==，尚不能完全排除早期余滑贡献",
+                "剖面见低温区向外水平延伸约==50 m==，支撑**湖岸显著降温**判断",
+                "复测距改造仅==11天==，尚不能完全排除天气差异贡献",
             ],
             style="square",
             size=20,
         )
         p0_runs = [(r.text, bool(r.font.bold), str(r.font.color.rgb)) for r in tb.text_frame.paragraphs[0].runs]
         self.assertIn(("50\u00a0m", True, H.THEME["accent2"]), p0_runs)
-        self.assertIn(("浅部巨量滑移", True, H.THEME["accent"]), p0_runs)
+        self.assertIn(("湖岸显著降温", True, H.THEME["accent"]), p0_runs)
         self.assertNotIn("**", tb.text_frame.text)
         self.assertNotIn("==", tb.text_frame.text)
 
         # 4 num-style items at 20pt each with 1 keyword highlight via dict must NOT trigger body_bold_big
-        s2 = H.content_slide(prs, "方法", "四条地震与测深观测约束", None, self.notes)
+        s2 = H.content_slide(prs, "方法", "四条气温与湿度观测约束", None, self.notes)
         H.add_picture_fit(s2, str(self.fig), 0.5, H.TOP, 5.8, 4.8, ha="l")
         shapes = H.add_items(
             s2, 6.7, H.TOP, 6.1, 4.8,
             [
-                "1999年基线测线覆盖外缘海沟轴与陆坡趾部",
-                "2011年3月复测在主震11天后完成同线采集",
-                "主断层倾角约7°且沿弱沉积层向上传播至海底",
-                "水深差分给出约50 m向海水平推覆与7 m垂向隆升",
+                "2019年基线测线覆盖公园湖岸与外缘街区",
+                "2023年3月复测在改造11天后完成同线采集",
+                "低温带宽度约7 m且沿主导风向向外延伸至街区",
+                "气温差分给出约50 m向外水平延伸与2 °C平均降幅",
             ],
             style="num",
             size=20,
-            highlights={"50 m": "accent2", "主断层": "accent", "1999年基线": "accent", "11天后": "accent2"},
+            highlights={"50 m": "accent2", "低温带": "accent", "2019年基线": "accent", "11天后": "accent2"},
         )
         body_runs = [
             (r.text, bool(r.font.bold), str(r.font.color.rgb))
@@ -271,12 +271,12 @@ class LayoutAndNotesTests(unittest.TestCase):
             for r in p.runs
         ]
         self.assertIn(("50\u00a0m", True, H.THEME["accent2"]), body_runs)
-        self.assertIn(("主断层", True, H.THEME["accent"]), body_runs)
+        self.assertIn(("低温带", True, H.THEME["accent"]), body_runs)
 
         H.conclusion_slide(
             prs,
-            ["上盘推覆约==50 m==，证实**破裂直达海沟轴**", "下一步需结合岩芯约束滑移摩擦性质"],
-            "浅部巨量滑移是2011年海啸异常放大的主因",
+            ["低温带外延约==50 m==，表明**降温到达主干道**", "下一步需结合通量约束蒸腾降温贡献"],
+            "湖岸显著降温是2023年街区气温下降的主因",
             figure=str(self.fig),
             notes=self.notes,
         )
@@ -289,15 +289,15 @@ class LayoutAndNotesTests(unittest.TestCase):
     def test_audit_catches_colloquial_screen_formulaic_headlines_and_allows_unit_middot(self):
         prs = H.new_presentation()
         headlines = [
-            "上盘向海移动约 50 m，主震破裂到达海沟轴了吗？",
-            "扣除整体平移后，海沟轴仍有成对的正负残差",
-            "海沟轴出现长约 3 km、厚约 350 m 的隆起体",
-            "这条测线上的挤压变形支持主震破裂到达海沟轴",
+            "低温带向外移动约 50 m，公园降温到达主干道了吗？",
+            "扣除背景升温后，湖岸仍有成对的正负残差",
+            "湖岸出现长约 3 km、宽约 350 m 的低温带",
+            "这条测线上的低温异常支持公园降温到达主干道",
         ]
         for k, h in enumerate(headlines):
-            s = H.content_slide(prs, "地震成像", h, None, self.notes)
+            s = H.content_slide(prs, "气温观测", h, None, self.notes)
             H.add_picture_fit(s, str(self.fig), 0.5, H.TOP, 6.0, 4.5, ha="l")
-            body = "若靠低热导率为 0.73 W/(m·K)，岩芯实测为 1.14 W/(m·K)" if k == 1 else "海沟轴沉积楔结构对比"
+            body = "干燥土壤热导率为 0.73 W/(m·K)，湿润土壤为 1.14 W/(m·K)" if k == 1 else "湖岸低温带结构对比"
             H.add_textbox(s, 7.0, H.TOP, 5.8, 4.5, body, size=20)
         out = self.dir / "colloq_formulaic.pptx"
         H.save(prs, str(out))
@@ -331,16 +331,16 @@ class LayoutAndNotesTests(unittest.TestCase):
     def test_audit_flags_repeated_same_position_slots_and_allows_varied_layouts(self):
         # 1) Cookie-cutter bottom takeaway strip + identical right column across 4 content slides -> WARN
         prs = H.new_presentation()
-        H.title_slide(prs, ["同位重复测试"], "汇报人：张三", "地球物理系", notes=self.notes)
+        H.title_slide(prs, ["同位重复测试"], "汇报人：张三", "城市气候系", notes=self.notes)
         for idx, (head, note_bar) in enumerate([
-            ("测线布设概况", "本页小结：测线覆盖海沟轴与外隆"),
-            ("震前震后地形差分", "本页小结：海沟轴见明显水平位移"),
-            ("重复地震反射剖面", "本页小结：沉积楔前缘出现挤压隆起"),
-            ("浅部滑移构造解释", "本页小结：破裂沿弱泥岩层直抵海床"),
+            ("测线布设概况", "本页小结：测线覆盖湖岸与街区"),
+            ("改造前后气温差分", "本页小结：湖岸见明显低温异常"),
+            ("重复气温观测剖面", "本页小结：林缘外侧出现连续低温"),
+            ("湖岸降温成因解释", "本页小结：降温沿主导风向抵达街区"),
         ], 1):
             s = H.content_slide(prs, "结果", head, None, self.notes)
             H.add_picture_fit(s, str(self.fig), 0.5, H.TOP, 6.2, 4.1, ha="l")
-            H.add_textbox(s, 7.1, H.TOP, 5.7, 4.1, f"第{idx}组剖面给出稳定的构造响应与边界约束", size=20)
+            H.add_textbox(s, 7.1, H.TOP, 5.7, 4.1, f"第{idx}组剖面给出稳定的气温响应与边界约束", size=20)
             H.add_textbox(s, 0.5, 6.1, 12.3, 0.55, note_bar, size=18, color=H.THEME["muted"])
         out_bad = self.dir / "repeated_slots.pptx"
         H.save(prs, str(out_bad))
@@ -351,20 +351,20 @@ class LayoutAndNotesTests(unittest.TestCase):
 
         # 2) Varied evidence-driven layouts (full figure, table, side-by-side, left-fig+right-text) -> no repeated-slot WARN
         prs2 = H.new_presentation()
-        H.title_slide(prs2, ["多样版式测试"], "汇报人：张三", "地球物理系", notes=self.notes)
-        s1 = H.content_slide(prs2, "背景", "测线位置与区域构造背景", None, self.notes)
+        H.title_slide(prs2, ["多样版式测试"], "汇报人：张三", "城市气候系", notes=self.notes)
+        s1 = H.content_slide(prs2, "背景", "测线位置与区域气候背景", None, self.notes)
         H.add_picture_fit(s1, str(self.fig), 0.5, H.TOP, 12.3, 4.6)
-        H.add_textbox(s1, 0.5, 6.42, 12.3, 0.42, "卫星测深底图与主震震中位置", size=17, color=H.THEME["muted"])
+        H.add_textbox(s1, 0.5, 6.42, 12.3, 0.42, "卫星影像底图与自动气象站位置", size=17, color=H.THEME["muted"])
 
         s2 = H.content_slide(prs2, "方法", "三期观测参数对比", None, self.notes)
-        H.add_three_line_table(s2, [["年份", "道间距", "频带"], ["1999", "25 m", "10–60 Hz"]], 0.9, 2.4, 11.5, 2.2)
+        H.add_three_line_table(s2, [["年份", "点间距", "采样率"], ["2019", "25 m", "10–60 Hz"]], 0.9, 2.4, 11.5, 2.2)
 
-        s3 = H.content_slide(prs2, "结果", "1999 与 2011 年海沟轴剖面并列对比", None, self.notes)
-        H.add_figure_row(s3, [str(self.fig), str(self.fig)], 0.5, H.TOP, 12.3, 4.4, titles=["1999年震前", "2011年震后"])
+        s3 = H.content_slide(prs2, "结果", "2019 与 2023 年湖岸剖面并列对比", None, self.notes)
+        H.add_figure_row(s3, [str(self.fig), str(self.fig)], 0.5, H.TOP, 12.3, 4.4, titles=["2019年改造前", "2023年改造后"])
 
-        s4 = H.content_slide(prs2, "结果", "海沟轴挤压变形支持破裂直抵海沟", None, self.notes)
+        s4 = H.content_slide(prs2, "结果", "湖岸低温异常支持降温抵达街区", None, self.notes)
         H.add_picture_fit(s4, str(self.fig), 0.5, H.TOP, 6.4, 4.8, ha="l")
-        H.add_textbox(s4, 7.3, H.TOP, 5.5, 4.8, "主震11天后复测显示前缘逆冲隆起约350 m", size=20)
+        H.add_textbox(s4, 7.3, H.TOP, 5.5, 4.8, "改造11天后复测显示湖岸低温带宽约350 m", size=20)
         out_ok = self.dir / "varied_layouts.pptx"
         H.save(prs2, str(out_ok))
         result_ok = run("audit_deck.py", out_ok)

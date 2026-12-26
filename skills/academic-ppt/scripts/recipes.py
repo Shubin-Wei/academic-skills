@@ -23,7 +23,7 @@ Every block below is a standalone pattern showing how to call ppt_helpers.py bui
 # The question the talk answers, on its own page at the end of the background (before methods and results):
 # H.question_slide(prs, "核心科学问题一句话？", notes="引出问题的讲稿")
 # Talks of 20 min or more and defences only: roadmap and divider pages:
-# H.outline_slide(prs, ["破裂范围", "滑动阻力", "动力学机制", "地质约束"], notes="提纲讲稿")
+# H.outline_slide(prs, ["降温范围", "影响因素", "降温机制", "规划建议"], notes="提纲讲稿")
 # H.section_slide(prs, 2, "数据与方法", notes="过渡讲稿")
 # H.set_section(1)                                         # <=15 min talk: section number on the banner, no divider
 
@@ -49,11 +49,11 @@ Every block below is a standalone pattern showing how to call ppt_helpers.py bui
 #                        rx, H.TOP + 0.6, H.W - 0.5 - rx, 2.6, col_widths=[2.0, 1.1, 2.0], size=18)
 # Or PowerPoint-native non-round bullets & structured lists via add_items (avoid round • dots & bare dashes —):
 # Inline keyword highlight (bold + colour): **primary** (THEME["accent"]) and ==secondary== (THEME["accent2"]),
-# or pass highlights=["50 m", "浅部滑移"] / highlights={"50 m": "accent2"}. Keep restrained: 1-2 keywords per item.
-# H.add_items(s, rx, fig[1], H.W - 0.5 - rx, fig[3], ["测深见上盘向海移约==50 m==，直接指向**浅部巨量滑移**", "三期观测覆盖**1999年基线**与2011年两次复测"], style="square")
-# H.add_items(s, rx, fig[1], H.W - 0.5 - rx, fig[3], ["主断层沿沉积层延伸并分出分支逆断层", "上盘推覆约50 m诱发陆坡失稳滑塌"], style="num", highlights={"50 m": "accent2", "主断层": "accent"})
-# H.add_items(s, rx, fig[1], H.W - 0.5 - rx, fig[3], [("1999年", "震前基线剖面"), ("2011年3月", "震后==11天==同线复测")], style="kv")
-# H.add_items(s, rx, fig[1], H.W - 0.5 - rx, fig[3], [("样本范围", "n = ==120==，覆盖三个夏季"), ("对比限制", "复测距主震11天，不排除**余滑**")], style="stack")
+# or pass highlights=["50 m", "湖岸低温带"] / highlights={"50 m": "accent2"}. Keep restrained: 1-2 keywords per item.
+# H.add_items(s, rx, fig[1], H.W - 0.5 - rx, fig[3], ["剖面见低温区向外移约==50 m==，直接指向**湖岸低温带**", "三期观测覆盖**2019年基线**与2023年两次复测"], style="square")
+# H.add_items(s, rx, fig[1], H.W - 0.5 - rx, fig[3], ["低温带沿主导风向延伸并分出两支", "降温范围外延约50 m覆盖相邻街区"], style="num", highlights={"50 m": "accent2", "低温带": "accent"})
+# H.add_items(s, rx, fig[1], H.W - 0.5 - rx, fig[3], [("2019年", "改造前基线剖面"), ("2023年7月", "改造后==30天==同线复测")], style="kv")
+# H.add_items(s, rx, fig[1], H.W - 0.5 - rx, fig[3], [("样本范围", "n = ==120==，覆盖三个夏季"), ("对比限制", "复测距改造30天，不排除**天气差异**")], style="stack")
 # Native PowerPoint bullet symbols (accent-coloured, fallback-free, editable): style="square" (■), "diamond" (◆), "arrow" (»), "hollow" (□).
 # For two stacked left figures (before/after), align two separate right add_items blocks to top fig & bottom fig!
 
@@ -107,13 +107,13 @@ Every block below is a standalone pattern showing how to call ppt_helpers.py bui
 # ---------------------------------------------------------------- Paper strips / matched details
 # Read references/paper-figures.md first. Coordinates refer to the full source image, not the PDF page.
 # Use only after checking the source scale, orientation, legend and the selection rationale.
-# s = H.content_slide(prs, "地震成像", "海沟轴附近仍有相邻的正负残差", cite, notes)
+# s = H.content_slide(prs, "气温观测", "湖岸附近仍有相邻的正负残差", cite, notes)
 # overview = H.add_picture_fit(s, "residual", 0.5, H.TOP, H.W - 1, 1.65)
 # regions = [(0.20, 0.05, 0.40, 0.47), (0.72, 0.05, 0.92, 0.47)]  # replace with measured fractions
 # for region, colour in zip(regions, [H.THEME["accent"], H.THEME["accent2"]]):
 #     H.add_mark(s, overview, *region, color=colour, width=1.5, halo=0.5)
 # boxes = H.add_detail_pair(s, "residual", regions, 0.5, H.TOP + 2.35, H.W - 1, H.BOTTOM - H.TOP - 2.35)
-# for (left, top, width, height), caption in zip(boxes, ["A　正断层附近", "B　海沟轴附近"]):
+# for (left, top, width, height), caption in zip(boxes, ["A　林缘附近", "B　湖岸附近"]):
 #     H.add_textbox(s, left, top - 0.48, width, 0.42, caption, size=18, bold=True)
 # Same-page locator inset (NEVER write "对应上页虚线框" and expect the audience to remember the previous slide):
 # main = H.add_picture_fit(s, "fig_highres", 0.5, H.TOP, 7.6, 4.3, ha="l")
@@ -121,4 +121,4 @@ Every block below is a standalone pattern showing how to call ppt_helpers.py bui
 # inset = H.add_picture_fit(s, "fig_parent", rx, H.TOP, H.W - 0.5 - rx, 1.65, ha="l")
 # H.add_mark(s, inset, 0.25, 0.05, 0.78, 0.85, color=H.THEME["accent2"], width=2.0)  # marks zoomed box on parent
 # H.add_items(s, rx, inset[1] + inset[3] + 0.25, H.W - 0.5 - rx, H.BOTTOM - (inset[1] + inset[3] + 0.25),
-#             [("逆冲解释", "白箭头主断层分出分支逆断层"), ("时间边界", "不排除11天余滑")], style="stack", anchor="t")
+#             [("蒸腾解释", "白箭头示林冠低温带向外延伸"), ("时间边界", "不排除天气差异")], style="stack", anchor="t")

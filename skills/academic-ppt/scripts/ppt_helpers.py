@@ -321,7 +321,7 @@ def highlight_runs(text, keywords=None, color=None, accent2=None, base_color=Non
       **keyword**  -> bold + primary highlight colour (default THEME['accent'])
       ==keyword==  -> bold + secondary accent colour (default THEME['accent2'])
     And/or explicit `keywords`: list of strings (highlighted in `color`/THEME['accent']) or
-    dict {keyword: hex_or_theme_key} (e.g. {'50 m': 'accent2', '1999年': 'accent'}).
+    dict {keyword: hex_or_theme_key} (e.g. {'50 m': 'accent2', '2019年': 'accent'}).
     Already-built rich run lists [(text, style_dict), ...] are returned unchanged."""
     if _is_rich_runs(text):
         return text
