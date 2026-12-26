@@ -23,13 +23,14 @@ Per page it reports the blank space left at the bottom of the text block and fla
   WARN  a figure or table two or more pages after its first mention
   FAIL  a table running over from the previous page without 续表 / "Table n (continued)" at its top
   FAIL  a keywords line (关键词, Keywords) indented, or on another page than its abstract heading
+  WARN  a table where at least half of the rows wrap onto more lines
   WARN  fallback or non-embedded fonts (the fonts you asked for are not installed)
 Pages before --first (cover, declaration) are not checked.
 Exit code 1 when there is a FAIL.
 """
-import argparse
 import python_check  # noqa: F401  first: stops here on an old Python
 
+import argparse
 import json
 import os
 import re
@@ -174,6 +175,29 @@ def float_order(doc, body, first):
     return out
 
 
+def wrapped_table(page, cap_y, body_size):
+    """(rows, lines without a first cell) of the table under a caption at height cap_y; the second number counts the
+    lines that wrapped cells add (and rows left blank in the first column)."""
+    lines = sorted((ln["bbox"][1], ln["bbox"][0], ln["bbox"][2], max(s["size"] for s in ln["spans"]),
+                    "".join(s["text"] for s in ln["spans"])) for b in page.get_text("dict")["blocks"] if b["type"] == 0
+                   for ln in b["lines"] if ln["bbox"][1] > cap_y + 3)
+    end = next((y for y, x0, x1, size, text in lines if CAPTION.match(text) or abs(size - body_size) < 0.6
+                and x1 - x0 > 0.5 * page.rect.width), page.rect.height)
+    rl = sorted(y for y in rules(page) if cap_y < y < end)
+    if len(rl) < 3:
+        return 0, 0
+    cells = [(y, x0) for y, x0, _, _, _ in lines if rl[1] <= y + 3 and y < rl[-1]]  # below the header
+    levels = []
+    for y, x0 in cells:
+        if levels and y - levels[-1][0] < 5:
+            levels[-1][1].append(x0)
+        else:
+            levels.append([y, [x0]])
+    left = min((min(xs) for _, xs in levels), default=0)
+    first = [xs for _, xs in levels if min(xs) - left < 10]
+    return sum(len(xs) > 1 for xs in first), len(levels) - len(first)  # a line with only a first cell: a group title
+
+
 def runs_over(page, bx, top):
     """The page opens with a table running over from the previous page: a table rule just above its first text
     line, below the running header (top), and no 续表 line."""
@@ -265,6 +289,13 @@ def check(pdf, gap_cm, first, emit_json=False):
             cause = f": {cause} at the top of p{i + 2} did not fit here" if cause and (nxt[0][3] == "img" or
                                                                                        nxt[0][4].startswith(cause)) else ""
             flags.append(f"FAIL {gap:.1f} cm blank at the bottom, not a chapter or section end{cause}")
+        for b in bx:
+            cap = caption(b)
+            rows, extra = wrapped_table(doc[i], b[0], body_size) if cap and cap[0] == "tab" else (0, 0)
+            if rows and extra >= rows / 2:
+                flags.append(f"WARN table {cap[1]}: {extra} wrapped lines in {rows} rows: shorten the cells to key "
+                             "words, move citations to a column of their own, or write the content as text")
+
         def flow(b, below):  # body text, a float or caption, or (below a gap) a heading
             return b is not None and (b[3] == "img" or abs(b[5] - body_size) < 0.6 or bool(CAPTION.match(b[4]))
                                       or below and (b[5] > body_size or b[6]))

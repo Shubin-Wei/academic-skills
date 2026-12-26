@@ -358,6 +358,50 @@ Repeated ambient noise tomography (ANT) differs (Oke, 1982), as the "cooling dis
     assert "「fast lid」with no source" in out and "cooling distance" not in out
 
 
+def test_audit_lists_glosses_never_used_again(tmp_path):
+    _, out = audit(tmp_path, """# 引言
+植被的蒸腾作用（transpiration）消耗热量，全球导航卫星系统（GNSS）记录到位移（约 5 m）。GNSS 台站位于陆上（Oke, 1982）。
+
+# 参考文献 {-}
+Oke T R, 1982. The energetic basis of the urban heat island[J]. QJRMS, 108(455): 1-24.
+""")
+    assert "1 glosses in brackets never used again: transpiration:" in out
+
+
+def test_audit_caption_source_figure_and_note_label(tmp_path):
+    tex = r"""\documentclass{ctexart}\begin{document}
+测线位置见图~\ref{fig:a}，剖面见图~\ref{fig:b}，均来自已发表的资料。
+
+\begin{figure}[H]\includegraphics{a}\caption{测线位置（Smith 等\cite{k}，图 1、3）}\label{fig:a}
+  \floatnote{注：(a) 五角星为震中。}\end{figure}
+
+\begin{figure}[H]\includegraphics{b}\caption{剖面（据 Smith 等\cite{k}修改）}\label{fig:b}
+  \floatnote{(a) 五角星为震中。}\end{figure}
+\begin{thebibliography}{1}\bibitem{k} Smith.\end{thebibliography}
+\end{document}"""
+    _, out = audit(tmp_path, tex, "m.tex")
+    assert out.count("figure number of the source") == 1 and "图 1、3" in out
+    assert out.count("note opens with 注：") == 1
+
+
+def test_build_prints_note_without_label(tmp_path):
+    docx = pytest.importorskip("docx")
+    md = "# 结果\n正文见@tab:t。\n\nTable: 参数 {#tab:t}\n| a | b |\n|---|---|\n| 1 | 2 |\n\n注：a 为面积。\n"
+    (tmp_path / "report.md").write_text(md, encoding="utf-8")
+    for conf, printed in (("", "a 为面积。"), ("note_label = true\n", "注：a 为面积。")):
+        (tmp_path / "report.toml").write_text('title = "题目"\n[page]\ncontinued_tables = false\n' + conf,
+                                              encoding="utf-8")
+        r = run("build_docx.py", tmp_path / "report.toml")
+        assert r.returncode == 0, r.stderr
+        assert printed in [p.text for p in docx.Document(tmp_path / "report.docx").paragraphs]
+
+
+def test_old_python_stops_with_instructions():
+    code = "import sys; sys.version_info = (3, 8, 13); sys.argv = ['audit_report.py']; import python_check"
+    r = subprocess.run([sys.executable, "-c", code], cwd=SCRIPTS, capture_output=True, text=True)
+    assert r.returncode == 1 and "need Python 3.11+" in r.stderr and "pip" in r.stderr
+
+
 def test_audit_numeric_citations_superscript(tmp_path):
     docx = pytest.importorskip("docx")
     Document = docx.Document
@@ -519,6 +563,21 @@ def test_check_pdf_flags_table_running_over_without_continued_line(tmp_path):
         make_pdf(pdf, [first, second + lines(170, 30), lines(100, 35)])
         r = run("check_pdf.py", pdf)
         assert ("runs over from p1" in r.stdout) == flagged, r.stdout
+
+
+def test_check_pdf_flags_wrapped_table_cells(tmp_path):
+    def table(wrapped):
+        out = [("text", 320, 250, "Table 1 Parameters", 10), ("rule", 330), ("text", 345, 110, "Park", 10),
+               ("text", 345, 300, "Note", 10), ("rule", 352)]
+        for k in range(3):
+            out += [("text", 370 + 40 * k, 110, "A", 10), ("text", 370 + 40 * k, 300, "long cell text", 10)]
+            out += [("text", 384 + 40 * k, 300, "continues here", 10)] if wrapped else []
+        return out + [("rule", 480)]
+    for wrapped in (True, False):
+        pdf = tmp_path / "t.pdf"
+        make_pdf(pdf, [lines(100, 10) + table(wrapped) + lines(510, 13), lines(100, 34)])
+        r = run("check_pdf.py", pdf)
+        assert ("table 1: 3 wrapped lines in 3 rows" in r.stdout) == wrapped, r.stdout
 
 
 def test_check_pdf_flags_keywords(tmp_path):

@@ -1,7 +1,7 @@
 """Readers for audit_report.py: Markdown (build_docx.py source), Word and LaTeX → items in document order.
 
 Each item is (kind, text, where): h heading, p paragraph, cap caption, ref reference-list entry; LaTeX adds cite
-and bibkey; numeric marks the numeric citation style; plaincite is a [n] not set as superscript; qfont is a
+and bibkey, and note for a figure or table note labelled 注：; numeric marks the numeric citation style; plaincite is a [n] not set as superscript; qfont is a
 Chinese quote in a Western font (Word); drawn is a diagram drawn in the document (Mermaid, TikZ, Word shapes)."""
 import re
 import sys
@@ -185,7 +185,9 @@ def read_tex(path):
         for lab in re.findall(r"\\label\{([^}]+)\}", m[2]):
             labels[lab] = (kind, str(n[kind]))
         cap = re.search(r"\\caption(?:\[[^\]]*\])?\{", m[2])
-        floats.append(f"{kind} {n[kind]} " + clean_tex(braced(m[2], cap.end()) if cap else ""))
+        note = re.search(r"(?:^|[{}\s])(注\s*[：:][^\n]*)", m[2])
+        floats.append((f"{kind} {n[kind]} " + clean_tex(braced(m[2], cap.end()) if cap else ""),
+                       clean_tex(note[1]) if note else ""))
         return f"\n\nFLOAT{len(floats) - 1}\n\n"
     s = re.sub(r"\\begin\{(figure|table)\*?\}(.*?)\\end\{\1\*?\}", float_env, s, flags=re.S)
     s = re.sub(r"\\begin\{(equation|align|gather|multline|lstlisting|verbatim)\*?\}.*?\\end\{\1\*?\}", " ", s,
@@ -203,7 +205,10 @@ def read_tex(path):
     where = ""
     for chunk in re.split(r"\n\s*\n", s):
         if m := re.fullmatch(r"\s*FLOAT(\d+)\s*", chunk):
-            items.append(("cap", floats[int(m[1])], where))
+            cap, note = floats[int(m[1])]
+            items.append(("cap", cap, where))
+            if note:
+                items.append(("note", note, where))
             continue
         for h in re.finditer(r"\\(chapter|section|subsection|subsubsection)\*?\{([^}]*)\}", chunk):
             where = h[2]

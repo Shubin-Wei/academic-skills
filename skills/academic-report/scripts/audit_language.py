@@ -9,6 +9,9 @@ CITE_GROUP = re.compile(r"[（(][^()（）]*" + YEAR + r"[^()（）]*[)）]")
 UNITS = r"(?:km|cm|mm|nm|μm|m|kg|mg|g|Hz|kHz|MHz|GHz|ms|s|min|Pa|kPa|MPa|GPa|K|°C|mL|L|W|kW|MW|V|mV|kV|A|mA|dB|km/s|m/s|J|kJ|MJ)"
 ABSTRACT = {"摘要", "摘　要", "中文摘要", "abstract"}
 CITED = re.compile(CITE_GROUP.pattern + r"|\[(?:\d[\d,，、\-–\s]*|cite)\]")
+# F2: （Smith 等, 2020, 图 3）, 图 1a 截取
+SOURCE_FIGURE = re.compile(rf"[（(][^（）()]*(?:{YEAR}|\[(?:\d|cite))[^（）()]*(?:图|表|Fig\.|Figure|Table)\s*S?\d[^（）()]*[）)]|"
+                           r"[^（(，]{0,8}截取|原图[据见为][^）)]{0,12}")
 STATS = re.compile(r"[pP]\s*[<=≤]|检验|置信|统计|test|confidence|CI\b|t\(|F\(|χ|chi")
 
 # Z2: register
@@ -108,6 +111,9 @@ def check_language(items, lang, R, tex=False, md=False):
     for kind, t, w in items:
         if kind in ("p", "cap", "h"):
             check_giveaways(t, w, R, md)
+        if kind in ("p", "note") and not md and re.match(r"注\s*[：:]", t):  # in report.md it marks a note paragraph
+            R.add("WARN", "F2", w, f"note opens with 注：{t[2:22]}…: start with the content, unless the rules you "
+                  "follow ask for the label")
         if kind == "h":
             if re.search(r"[?？]$", t) or re.search(r"[。.]$", t):
                 R.add("FAIL", "H1", w, f"heading is a question or sentence: {t}")
@@ -150,6 +156,9 @@ def check_language(items, lang, R, tex=False, md=False):
                 R.add("WARN", "S1", w, f"「{m[0]}」without a statistical test nearby {ctx(t, m)}")
         if kind == "cap" and lang == "zh" and t.rstrip().endswith("。"):
             R.add("WARN", "F2", w, f"Chinese caption ends with 。: {t[:30]}")
+        if kind == "cap" and lang == "zh" and (m := SOURCE_FIGURE.search(t)):
+            R.add("WARN", "F2", w, f"caption gives the figure number of the source「{m[0]}」: write （作者, 年份） or "
+                  "（据……修改）")
         if kind == "p" and re.match(r"^(资料来源|数据来源|来源)[：:]", t):
             R.add("WARN", "F2", w, f"separate source line; put the citation in the caption: {t[:30]}")
     check_smoothness(items, lang, R)
@@ -234,6 +243,8 @@ def check_labels(items, lang, R):
         if len(where) > 1:
             R.add("FAIL", code, where[1], f"gloss「{tok}」given {len(where)} times in the {scope}: give the English "
                   "name or abbreviation once at first use, then write the short form alone")
+    if zh:
+        unused_glosses(items, R)
     for (scope, key), hits in quoted.items():
         t, w, m = hits[0]
         if key not in sourced:
@@ -241,3 +252,19 @@ def check_labels(items, lang, R):
                   "term the literature uses and cite it, or describe the thing itself")
         for t, w, m in hits[1:]:
             R.add("WARN", code, w, f"「{m[1]}」quoted again {ctx(t, m)}: quote a term once, then write it plain")
+
+
+def unused_glosses(items, R):
+    """Z5: one line listing the English names and abbreviations glossed in brackets and never used afterwards."""
+    text = "\n".join(t for k, t, _ in items if k in ("p", "cap", "h"))
+    rest = re.sub(ZH_GLOSS, " ", text)
+    unused = []
+    for m in re.finditer(ZH_GLOSS, text):
+        if re.search(rf"\d|\[cite|{HAN}", m[1]) or re.fullmatch(UNITS + "|[A-Za-z]", m[1]):
+            continue  # a value, a citation, a remark or a symbol
+        names = re.split(r"\s*[，,；;]\s*", m[1])
+        if not any(re.search(rf"(?<![A-Za-z]){re.escape(n)}(?![A-Za-z])", rest) for n in names) and m[1] not in unused:
+            unused.append(m[1])
+    if unused:
+        R.add("WARN", "Z5", "", f"{len(unused)} glosses in brackets never used again: {'; '.join(unused)}: delete them, "
+              "except new terms with no settled Chinese name and names of people and places")

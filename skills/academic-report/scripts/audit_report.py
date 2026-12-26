@@ -22,7 +22,8 @@ Checks (FAIL must be fixed; each WARN is read in context and either fixed or kep
   I1 LaTeX source not in UTF-8, read with a fallback encoding (WARN)
   B1 (--blind / --blind-names) double-blind anonymization check: author/supervisor names, non-empty
      acknowledgements, grant numbers, personal repo URLs (FAIL); self-identifying phrases (WARN)
-  F2 captions: numbering in order (FAIL); Chinese caption ending in 。, separate 资料来源 lines (WARN)
+  F2 captions: numbering in order (FAIL); Chinese caption ending in 。, separate 资料来源 lines, a caption with
+     the figure number of its source, a note opening with 注： (WARN)
   H1 headings: questions or full stops (FAIL); other punctuation, longer than 25 characters / 15 words (WARN)
   N1 a paragraph carrying more than --max-numbers numeric values (WARN): describe the pattern in words and
      keep the key numbers; lists of values belong in a table (citations, figure/equation/section numbers,
@@ -34,7 +35,7 @@ Checks (FAIL must be fixed; each WARN is read in context and either fixed or kep
   Z4 the four AI-style traits: empty safe words, symmetric build-up, over-smooth prose (linking words opening
      paragraph after paragraph), assistant voice (WARN, with context)
   Z5 labels: an English name or abbreviation glossed in brackets again after its first use, the abstract and the
-     body counted apart (FAIL); a short phrase in quotes with no citation in its paragraph, or quoted again, and
+     body counted apart (FAIL); glosses never used again, in one line (WARN); a short phrase in quotes with no citation in its paragraph, or quoted again, and
      Chinese words joined by a dash (温度—距离关系) (WARN): describe the thing or use the field's cited term
   G1 giveaways, text that shows at a glance the writer did not write it (FAIL): chat residue ("根据您提供的",
      "以下是修改后的", "as an AI", "let me know"), placeholders ("[此处插入图]", "XX大学", "TODO"), emoji, and
@@ -50,9 +51,9 @@ The summary line also gives the abstract length and keyword count when there is 
 numeric values per 1000 characters of text.
 Exit code 1 when there is a FAIL.
 """
-import argparse
 import python_check  # noqa: F401  first: stops here on an old Python
 
+import argparse
 import json
 import re
 import sys
