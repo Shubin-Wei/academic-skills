@@ -368,6 +368,19 @@ Oke T R, 1982. The energetic basis of the urban heat island[J]. QJRMS, 108(455):
     assert "1 glosses in brackets never used again: transpiration:" in out
 
 
+def test_audit_counts_citations_in_table_cells(tmp_path):
+    tex = r"""\documentclass{ctexart}\begin{document}
+各公园的降温距离及其文献见表~\ref{tab:a}，数值取自已发表的观测。
+
+\begin{table}[H]\caption{降温距离}\label{tab:a}\setcitestyle{numbers}
+\begin{tabular}{ll}公园 A & \cite{k1,k2}\\\end{tabular}\end{table}
+\begin{thebibliography}{3}\bibitem{k1} A.\bibitem{k2} B.\bibitem{k3} C.\end{thebibliography}
+\end{document}"""
+    _, out = audit(tmp_path, tex, "m.tex")
+    assert "k1" not in out and "k2" not in out and "setcitestyle" not in out and "numbers} has no" not in out
+    assert "reference k3 is never cited" in out
+
+
 def test_audit_caption_source_figure_and_note_label(tmp_path):
     tex = r"""\documentclass{ctexart}\begin{document}
 测线位置见图~\ref{fig:a}，剖面见图~\ref{fig:b}，均来自已发表的资料。

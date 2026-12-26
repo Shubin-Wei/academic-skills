@@ -187,7 +187,7 @@ def read_tex(path):
         cap = re.search(r"\\caption(?:\[[^\]]*\])?\{", m[2])
         note = re.search(r"(?:^|[{}\s])(注\s*[：:][^\n]*)", m[2])
         floats.append((f"{kind} {n[kind]} " + clean_tex(braced(m[2], cap.end()) if cap else ""),
-                       clean_tex(note[1]) if note else ""))
+                       clean_tex(note[1]) if note else "", cite_keys(m[2])))
         return f"\n\nFLOAT{len(floats) - 1}\n\n"
     s = re.sub(r"\\begin\{(figure|table)\*?\}(.*?)\\end\{\1\*?\}", float_env, s, flags=re.S)
     s = re.sub(r"\\begin\{(equation|align|gather|multline|lstlisting|verbatim)\*?\}.*?\\end\{\1\*?\}", " ", s,
@@ -205,21 +205,26 @@ def read_tex(path):
     where = ""
     for chunk in re.split(r"\n\s*\n", s):
         if m := re.fullmatch(r"\s*FLOAT(\d+)\s*", chunk):
-            cap, note = floats[int(m[1])]
+            cap, note, cites = floats[int(m[1])]
             items.append(("cap", cap, where))
+            items += [("cite", k, where) for k in cites]  # cited in a caption, a note or a table cell
             if note:
                 items.append(("note", note, where))
             continue
         for h in re.finditer(r"\\(chapter|section|subsection|subsubsection)\*?\{([^}]*)\}", chunk):
             where = h[2]
             items.append(("h", h[2], where))
-        items += [("cite", k.strip(), where) for g in re.findall(r"\\\w*cite\w*\*?(?:\[[^\]]*\])*\{([^}]+)\}", chunk)
-                  for k in g.split(",")]
+        items += [("cite", k, where) for k in cite_keys(chunk)]
         text = clean_tex(re.sub(r"\\(chapter|section|subsection|subsubsection)\*?\{[^}]*\}", " ", chunk))
         if len(text) > 15:
             items.append(("p", text, where))
             items += [("plaincite", m[0], where) for m in re.finditer(NUMCITE, text)]  # typed, not \\cite
     return items + drawn + issues + ([("numeric", "", "")] if numeric else [])
+
+
+def cite_keys(s):
+    return [k.strip() for g in re.findall(r"\\(?!setcitestyle)\w*cite\w*\*?(?:\[[^\]]*\])*\{([^}]+)\}", s)
+            for k in g.split(",")]
 
 
 SETUP_COMMANDS = ("definecolor", "colorlet", "lstset", "lstdefinestyle", "lstdefinelanguage", "newcommand",
