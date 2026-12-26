@@ -94,7 +94,7 @@ latexmk -c                         # 清掉 .aux .log 等中间文件
     \centering
     \includegraphics[width=0.85\textwidth]{fig3_1_decay.pdf}
     \caption{两个公园边界外降温幅度随距离的变化（模拟数据）}\label{fig:decay}
-    \floatnote{注：圆圈为样带测点，实线为式~\eqref{eq:model} 的拟合曲线。}
+    \floatnote{圆圈为样带测点，实线为式~\eqref{eq:model} 的拟合曲线。}
   \end{figure}
   ```
   分图用 `subcaption` 的 `\begin{subfigure}`，或在出图时就排好分图、标好 (a)(b)。

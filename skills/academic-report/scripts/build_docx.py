@@ -13,7 +13,7 @@ report.md is plain Markdown with a few additions (full syntax in references/word
     正文[^1]  /  [^1]: 注释内容      footnote mark and footnote text
     $$ T = 2\\pi\\sqrt{L/g} $$ {#eq:period}
     @fig:map  @tab:par  @eq:period  cross-references;  **bold** *italic* ^sup^ ~sub~ $inline$ `code`
-    注：...                         a note paragraph right after a figure or table
+    注：...                         a note right after a figure or table (注： is not printed)
     \\newpage                       page break
 
 Headings named 参考文献 / References switch to the reference-list style. Equations go through
@@ -51,7 +51,7 @@ DEFAULTS = {
     "page": {"margins_cm": [2.5, 2.5, 3.0, 2.5], "line_spacing": 1.5, "chapter_new_page": True,
              "header": "title-chapter", "header_text": "", "numbering": "chapter",
              "chapter_format": "{n}　{title}", "toc_depth": 2, "front_numbering": "lowerRoman",
-             "heading_numbers": "arabic", "footnote_numbers": "decimal", "continued_tables": True},
+             "heading_numbers": "arabic", "footnote_numbers": "decimal", "continued_tables": True, "note_label": False},
     "fonts": {"cjk": "宋体", "cjk_heading": "黑体", "latin": "Times New Roman", "mono": "Consolas",
               "body": 12, "h1": 16, "h2": 14, "h3": 12, "caption": 10.5, "header": 10.5,
               "references": 10.5, "footnote": 9, "cover_title": 22},
@@ -555,6 +555,8 @@ class Builder:
         if self.in_refs:
             self.runs(self.doc.add_paragraph(style="Reference"), text, refs=True)
         elif self.after_float and re.match(r"^(注|Note)[：:]", text):
+            if not self.pg["note_label"]:  # 注： marks the paragraph in report.md and is not printed
+                text = re.sub(r"^注[：:]\s*", "", text)
             if self.after_float == "fig" and self.captions and self.cfg["kind"] == "manuscript" \
                     and not self.cfg.get("manuscript", {}).get("embed_figures", False):
                 cap = self.captions[-1].rstrip()  # the figure is listed at the end, and so is its note
