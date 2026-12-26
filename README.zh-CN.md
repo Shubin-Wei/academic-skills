@@ -280,7 +280,8 @@ skills/academic-report/
   SKILL.md                 流程、确认点、红线
   agents/openai.yaml       Codex 显示名与默认提示
   references/              intake（问卷）、structure（结构）、language（语言）、citations（引用）、
-                           figures-tables（图表公式）、word、latex、templates（文档模板与审阅提示词）
+                           figures-tables（图表公式）、word、latex、revisions（改稿对照）、
+                           templates（文档模板、审阅提示词、交稿证据）
   scripts/                 doctor.py、build_docx.py（+ report_md.py、docx_ooxml.py）、audit_report.py（+ audit_read.py、audit_language.py）、
                            check_pdf.py（+ lo_export.py）、verify_refs.py、pdf_tools.py
   assets/

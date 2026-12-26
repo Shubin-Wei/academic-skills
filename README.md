@@ -286,7 +286,8 @@ skills/academic-report/
     figures-tables.md      choosing and cutting figures, drawing data figures; captions, tables, equations, placement
     word.md                report.md syntax, report.toml fields, school templates
     latex.md               LaTeX template options, bibliography, floats
-    templates.md           rules sheet, outline, source check, notes, review prompts, hand-in checklist
+    revisions.md           before/after pairs: captions, glosses, tables, a data plot, repetitive sections
+    templates.md           rules sheet, outline, source check, notes, review prompts, hand-in evidence and checklist
   scripts/                 doctor.py, build_docx.py (+ report_md.py, docx_ooxml.py), audit_report.py (+ audit_read.py, audit_language.py),
                            check_pdf.py (+ lo_export.py), verify_refs.py, pdf_tools.py
   assets/
